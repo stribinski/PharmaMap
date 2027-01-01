@@ -24,7 +24,7 @@ jobs:
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           repository: stribinski/SecurityAnalyzer
-          ref: feature/reusable-security-action
+          ref: FULL_COMMIT_SHA
           token: ${{ secrets.SECURITYANALYZER_TOKEN }}
           path: securityanalyzer-tool
           persist-credentials: false
@@ -37,11 +37,10 @@ jobs:
           summary: ci-summary/pharmamap.json
 
       - name: Upload security summary
-        if: ${{ always() }}
+        if: ${{ always() && !cancelled() }}
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: pharmamap-security-summary
           path: ci-summary/pharmamap.json
           if-no-files-found: warn
           retention-days: 14
-          
