@@ -1,0 +1,46 @@
+name: PharmaMap Security Check
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  security:
+    runs-on: ubuntu-24.04
+
+    steps:
+      - name: Download PharmaMap
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          path: project
+          persist-credentials: false
+
+      - name: Download SecurityAnalyzer
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: stribinski/SecurityAnalyzer
+          ref: feature/reusable-security-action
+          token: ${{ secrets.SECURITYANALYZER_TOKEN }}
+          path: securityanalyzer-tool
+          persist-credentials: false
+
+      - name: Run SecurityAnalyzer
+        uses: ./securityanalyzer-tool
+        with:
+          target: ${{ github.workspace }}/project
+          fail-on: CRITICAL
+          summary: ci-summary/pharmamap.json
+
+      - name: Upload security summary
+        if: ${{ always() }}
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: pharmamap-security-summary
+          path: ci-summary/pharmamap.json
+          if-no-files-found: warn
+          retention-days: 14
